@@ -1,0 +1,43 @@
+import { protect } from "./middleware/auth.middleware.js";
+import express from "express";
+import cors from "cors";
+import authRoutes from "./routes/auth.routes.js";
+import { authorize } from "./middleware/role.middleware.js";
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+// Main route
+app.get("/", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "Movie Booking API is running!"
+    });
+});
+
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
+app.get("/api/test-protected", protect, (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "You accessed a protected route!",
+        user: req.user
+    });
+});
+
+app.get(
+    "/api/admin-test",
+    protect,
+    authorize("ADMIN"),
+    (req, res) => {
+        res.status(200).json({
+            success: true,
+            message: "Welcome Admin! You have access."
+        });
+    }
+);
+
+export default app;
