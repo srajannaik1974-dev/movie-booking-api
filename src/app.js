@@ -3,11 +3,13 @@ import express from "express";
 import cors from "cors";
 import authRoutes from "./routes/auth.routes.js";
 import { authorize } from "./middleware/role.middleware.js";
-
+import movieRoutes from "./routes/movie.routes.js";
+import theatreRoutes from "./routes/theatre.routes.js";
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+
 
 // Main route
 app.get("/", (req, res) => {
@@ -19,6 +21,8 @@ app.get("/", (req, res) => {
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+app.use("/api/movies", movieRoutes);
+app.use("/api/theatres", theatreRoutes);
 
 app.get("/api/test-protected", protect, (req, res) => {
     res.status(200).json({
