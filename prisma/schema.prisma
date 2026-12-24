@@ -32,6 +32,7 @@ model Movie {
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  shows Show[]
 }
 model Theatre {
   id        String   @id @default(uuid())
@@ -57,6 +58,7 @@ model Screen {
   seats        Seat[]
 
   @@unique([theatreId, screenNumber])
+  shows Show[]
 }
 
 enum SeatType {
@@ -76,4 +78,21 @@ model Seat {
   screen     Screen   @relation(fields: [screenId], references: [id])
 
   @@unique([screenId, seatNumber])
+}
+model Show {
+  id        String   @id @default(uuid())
+
+  movieId   String
+  screenId  String
+
+  startTime DateTime
+  endTime   DateTime
+
+  price     Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  movie     Movie    @relation(fields: [movieId], references: [id])
+  screen    Screen   @relation(fields: [screenId], references: [id])
 }

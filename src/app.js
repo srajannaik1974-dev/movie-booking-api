@@ -5,10 +5,12 @@ import authRoutes from "./routes/auth.routes.js";
 import { authorize } from "./middleware/role.middleware.js";
 import movieRoutes from "./routes/movie.routes.js";
 import theatreRoutes from "./routes/theatre.routes.js";
+import showRoutes from "./routes/show.routes.js";
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use("/api/shows", showRoutes);
 
 
 // Main route
