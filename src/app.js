@@ -6,6 +6,7 @@ import { authorize } from "./middleware/role.middleware.js";
 import movieRoutes from "./routes/movie.routes.js";
 import theatreRoutes from "./routes/theatre.routes.js";
 import showRoutes from "./routes/show.routes.js";
+import bookingRoutes from "./routes/booking.routes.js";
 const app = express();
 
 app.use(cors());
@@ -25,6 +26,7 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/movies", movieRoutes);
 app.use("/api/theatres", theatreRoutes);
+app.use("/api/bookings", bookingRoutes);
 
 app.get("/api/test-protected", protect, (req, res) => {
     res.status(200).json({

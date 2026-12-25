@@ -19,6 +19,8 @@ model User {
   role         Role     @default(CUSTOMER)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  seatHolds SeatHold[]
+  bookings Booking[]
 }
 model Movie {
   id          String   @id @default(uuid())
@@ -33,6 +35,7 @@ model Movie {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   shows Show[]
+ 
 }
 model Theatre {
   id        String   @id @default(uuid())
@@ -78,6 +81,8 @@ model Seat {
   screen     Screen   @relation(fields: [screenId], references: [id])
 
   @@unique([screenId, seatNumber])
+  bookingSeats BookingSeat[]
+  seatHolds SeatHold[]
 }
 model Show {
   id        String   @id @default(uuid())
@@ -95,4 +100,67 @@ model Show {
 
   movie     Movie    @relation(fields: [movieId], references: [id])
   screen    Screen   @relation(fields: [screenId], references: [id])
+  bookings Booking[]
+  seatHolds SeatHold[]
 }
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+model Booking {
+  id          String        @id @default(uuid())
+  userId      String
+  showId      String
+  totalAmount Float
+  status      BookingStatus @default(PENDING)
+  expiresAt   DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  user        User          @relation(fields: [userId], references: [id])
+  show        Show          @relation(fields: [showId], references: [id])
+  seats       BookingSeat[]
+  payment Payment?
+}
+
+model BookingSeat {
+  id        String   @id @default(uuid())
+  bookingId String
+  seatId    String
+  createdAt DateTime @default(now())
+
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  seat      Seat     @relation(fields: [seatId], references: [id])
+
+  @@unique([bookingId, seatId])
+}
+
+model SeatHold {
+  id        String   @id @default(uuid())
+  userId    String
+  showId    String
+  seatId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+  show      Show     @relation(fields: [showId], references: [id])
+  seat      Seat     @relation(fields: [seatId], references: [id])
+
+  @@unique([showId, seatId])
+}
+model Payment {
+  id                String   @id @default(uuid())
+  bookingId         String   @unique
+  razorpayOrderId   String   @unique
+  razorpayPaymentId String?  @unique
+  amount            Float
+  status            String   @default("CREATED")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+}
+
